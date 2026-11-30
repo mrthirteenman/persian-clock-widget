@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.provider.AlarmClock
 import android.view.View
 import android.widget.RemoteViews
 
@@ -87,15 +86,18 @@ class ClockWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_time, JalaliDate.timeLine12())
             views.setTextViewText(R.id.widget_ampm, JalaliDate.ampm())
             views.setTextViewText(R.id.widget_date, JalaliDate.todayLine())
-            views.setTextViewText(R.id.widget_credit, "instagram.com/armin13amiri")
-            val openClock = Intent(AlarmClock.ACTION_SHOW_ALARMS).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            // Occasion days: show the occasion in gold next to the date;
+            // normal days: show the Instagram credit there instead.
+            val occasion = PersianOccasions.todayOccasion()
+            if (occasion != null) {
+                views.setTextViewText(R.id.widget_occasion, "• $occasion")
+                views.setViewVisibility(R.id.widget_occasion, View.VISIBLE)
+                views.setViewVisibility(R.id.widget_credit, View.GONE)
+            } else {
+                views.setViewVisibility(R.id.widget_occasion, View.GONE)
+                views.setTextViewText(R.id.widget_credit, "instagram.com/armin13amiri")
+                views.setViewVisibility(R.id.widget_credit, View.VISIBLE)
             }
-            val pending = PendingIntent.getActivity(
-                context, 0, openClock,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            views.setOnClickPendingIntent(R.id.widget_root, pending)
             val openInstagram = Intent(
                 Intent.ACTION_VIEW,
                 Uri.parse("https://instagram.com/armin13amiri")
@@ -107,6 +109,15 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_credit, instagramPending)
+            // Tapping the widget opens our app; the alarm chip opens the alarm screen.
+            val openApp = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            val appPending = PendingIntent.getActivity(
+                context, 0, openApp,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_root, appPending)
             val alarm = AlarmStore.getAlarm(context)
             if (alarm != null) {
                 views.setTextViewText(
@@ -114,7 +125,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
                     "⏰ ${JalaliDate.formatTime12(alarm.first, alarm.second)}"
                 )
             } else {
-                views.setTextViewText(R.id.widget_alarm, "⏰ تنظیم آلارم")
+                views.setTextViewText(R.id.widget_alarm, "⏰")
             }
             val alarmIntent = Intent(context, AlarmActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -123,15 +134,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 context, 2, alarmIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            views.setOnClickPendingIntent(R.id.widget_alarm_row, alarmPending)
             views.setOnClickPendingIntent(R.id.widget_alarm, alarmPending)
-            val occasion = PersianOccasions.todayOccasion()
-            if (occasion != null) {
-                views.setTextViewText(R.id.widget_occasion, occasion)
-                views.setViewVisibility(R.id.widget_occasion, View.VISIBLE)
-            } else {
-                views.setViewVisibility(R.id.widget_occasion, View.GONE)
-            }
             manager.updateAppWidget(widgetId, views)
         }
 
@@ -143,6 +146,9 @@ class ClockWidgetProvider : AppWidgetProvider() {
             for (id in ids) {
                 updateWidget(context, manager, id)
             }
+            // Restart the per-second chain too: opening the app should revive
+            // ticking if it ever stopped.
+            scheduleNextUpdate(context)
         }
     }
 }
