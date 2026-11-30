@@ -12,7 +12,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
-import androidx.core.content.ContextCompat
 
 /**
  * Foreground service that ticks the widget every second.
@@ -89,8 +88,8 @@ class ClockTickService : Service() {
                 ComponentName(context, ClockWidgetProvider::class.java)
             )
             if (ids.isEmpty()) return
-            ContextCompat.startForegroundService(
-                context, Intent(context, ClockTickService::class.java)
+            context.startForegroundService(
+                Intent(context, ClockTickService::class.java)
             )
         }
 
