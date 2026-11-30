@@ -1,6 +1,8 @@
 package com.mrthirteen.clockwidget
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
@@ -11,6 +13,11 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         findViewById<TextView>(R.id.main_date).text = JalaliDate.todayLine()
         findViewById<TextView>(R.id.main_time).text = JalaliDate.timeLine()
+        findViewById<TextView>(R.id.main_credit).setOnClickListener {
+            startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse("https://instagram.com/armin13amiri"))
+            )
+        }
         findViewById<Button>(R.id.main_close).setOnClickListener { finish() }
     }
 }

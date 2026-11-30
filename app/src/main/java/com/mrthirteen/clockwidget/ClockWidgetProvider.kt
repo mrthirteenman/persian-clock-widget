@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.AlarmClock
 import android.widget.RemoteViews
 
@@ -75,6 +76,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_clock)
             views.setTextViewText(R.id.widget_time, JalaliDate.timeLine())
             views.setTextViewText(R.id.widget_date, JalaliDate.todayLine())
+            views.setTextViewText(R.id.widget_credit, "instagram.com/armin13amiri")
             val openClock = Intent(AlarmClock.ACTION_SHOW_ALARMS).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK
             }
@@ -83,6 +85,17 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_root, pending)
+            val openInstagram = Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("https://instagram.com/armin13amiri")
+            ).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            val instagramPending = PendingIntent.getActivity(
+                context, 1, openInstagram,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_credit, instagramPending)
             manager.updateAppWidget(widgetId, views)
         }
     }

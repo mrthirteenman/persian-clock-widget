@@ -6,7 +6,7 @@
     android:background="@drawable/widget_background"
     android:gravity="center"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="8dp">
 
     <TextView
         android:id="@+id/widget_time"
@@ -14,16 +14,25 @@
         android:layout_height="wrap_content"
         android:text="۰۰:۰۰"
         android:textColor="#FFFFFF"
-        android:textSize="44sp"
+        android:textSize="40sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/widget_date"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="2dp"
         android:text="…"
         android:textColor="#CCCCCC"
-        android:textSize="16sp" />
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/widget_credit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="instagram.com/armin13amiri"
+        android:textColor="#999999"
+        android:textSize="10sp" />
 
 </LinearLayout>
