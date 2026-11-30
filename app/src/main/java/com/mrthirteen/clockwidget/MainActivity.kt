@@ -18,6 +18,9 @@ class MainActivity : Activity() {
                 Intent(Intent.ACTION_VIEW, Uri.parse("https://instagram.com/armin13amiri"))
             )
         }
+        findViewById<Button>(R.id.main_alarm).setOnClickListener {
+            startActivity(Intent(this, AlarmActivity::class.java))
+        }
         findViewById<Button>(R.id.main_close).setOnClickListener { finish() }
     }
 }

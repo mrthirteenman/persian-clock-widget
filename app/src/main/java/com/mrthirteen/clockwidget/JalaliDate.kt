@@ -72,6 +72,14 @@ object JalaliDate {
         return toPersianDigits("$hh:$mm:$ss")
     }
 
+    /** Format a 24-hour time as 12-hour Persian, e.g. «۰۷:۰۰ صبح». */
+    fun formatTime12(hour: Int, minute: Int): String {
+        var h = hour % 12
+        if (h == 0) h = 12
+        val label = if (hour < 12) "صبح" else "عصر"
+        return toPersianDigits("%02d:%02d".format(h, minute)) + " $label"
+    }
+
     /** «صبح» before noon, «عصر» after noon. */
     fun ampm(): String {
         val cal = Calendar.getInstance()

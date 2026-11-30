@@ -40,6 +40,13 @@
         android:textSize="14sp" />
 
     <Button
+        android:id="@+id/main_alarm"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="⏰ تنظیم آلارم" />
+
+    <Button
         android:id="@+id/main_close"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

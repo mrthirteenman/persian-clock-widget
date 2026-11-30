@@ -97,7 +97,34 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_credit, instagramPending)
+            val alarm = AlarmStore.getAlarm(context)
+            if (alarm != null) {
+                views.setTextViewText(
+                    R.id.widget_alarm,
+                    "⏰ ${JalaliDate.formatTime12(alarm.first, alarm.second)}"
+                )
+            } else {
+                views.setTextViewText(R.id.widget_alarm, "⏰ تنظیم آلارم")
+            }
+            val alarmIntent = Intent(context, AlarmActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            val alarmPending = PendingIntent.getActivity(
+                context, 2, alarmIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_alarm, alarmPending)
             manager.updateAppWidget(widgetId, views)
+        }
+
+        fun refreshWidgets(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(
+                ComponentName(context, ClockWidgetProvider::class.java)
+            )
+            for (id in ids) {
+                updateWidget(context, manager, id)
+            }
         }
     }
 }
