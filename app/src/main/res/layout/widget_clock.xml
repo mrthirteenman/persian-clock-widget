@@ -61,12 +61,32 @@
     </LinearLayout>
 
     <TextView
-        android:id="@+id/widget_alarm"
+        android:id="@+id/widget_occasion"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:text="⏰ تنظیم آلارم"
-        android:textColor="#FFC107"
-        android:textSize="11sp" />
+        android:textColor="#FFD54F"
+        android:textSize="11sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/widget_alarm_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp">
+
+        <TextView
+            android:id="@+id/widget_alarm"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⏰ تنظیم آلارم"
+            android:textColor="#FFC107"
+            android:textSize="12sp" />
+
+    </LinearLayout>
 
 </LinearLayout>

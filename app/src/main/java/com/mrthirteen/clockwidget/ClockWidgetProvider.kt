@@ -8,7 +8,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.AlarmClock
+import android.view.View
 import android.widget.RemoteViews
 
 class ClockWidgetProvider : AppWidgetProvider() {
@@ -64,12 +66,20 @@ class ClockWidgetProvider : AppWidgetProvider() {
 
         private fun scheduleNextUpdate(context: Context) {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            alarmManager.setRepeating(
-                AlarmManager.RTC,
-                System.currentTimeMillis() + 1_000,
-                1_000,
-                updatePendingIntent(context)
-            )
+            // Chain one exact alarm at a time: setRepeating() is inexact on
+            // Android 12+ and gets batched, so the seconds would not tick.
+            val triggerAt = System.currentTimeMillis() + 1_000
+            val canExact = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                alarmManager.canScheduleExactAlarms()
+            if (canExact) {
+                alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC, triggerAt, updatePendingIntent(context)
+                )
+            } else {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC, triggerAt, updatePendingIntent(context)
+                )
+            }
         }
 
         fun updateWidget(context: Context, manager: AppWidgetManager, widgetId: Int) {
@@ -113,7 +123,15 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 context, 2, alarmIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+            views.setOnClickPendingIntent(R.id.widget_alarm_row, alarmPending)
             views.setOnClickPendingIntent(R.id.widget_alarm, alarmPending)
+            val occasion = PersianOccasions.todayOccasion()
+            if (occasion != null) {
+                views.setTextViewText(R.id.widget_occasion, occasion)
+                views.setViewVisibility(R.id.widget_occasion, View.VISIBLE)
+            } else {
+                views.setViewVisibility(R.id.widget_occasion, View.GONE)
+            }
             manager.updateAppWidget(widgetId, views)
         }
 
