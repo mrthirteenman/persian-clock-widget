@@ -125,7 +125,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
                     "⏰ ${JalaliDate.formatTime12(alarm.first, alarm.second)}"
                 )
             } else {
-                views.setTextViewText(R.id.widget_alarm, "⏰")
+                views.setTextViewText(R.id.widget_alarm, "⏰ آلارم")
             }
             val alarmIntent = Intent(context, AlarmActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK

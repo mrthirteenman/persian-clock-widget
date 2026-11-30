@@ -22,6 +22,14 @@
         android:text="…"
         android:textSize="18sp" />
 
+    <Button
+        android:id="@+id/main_permission"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/main_permission"
+        android:visibility="gone" />
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
