@@ -11,6 +11,9 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        // Refresh the widget whenever the app is opened, so after an update
+        // the widget comes back up without needing a phone reboot.
+        ClockWidgetProvider.refreshWidgets(this)
         findViewById<TextView>(R.id.main_date).text = JalaliDate.todayLine()
         findViewById<TextView>(R.id.main_time).text = JalaliDate.timeLine12() + " " + JalaliDate.ampm()
         findViewById<TextView>(R.id.main_credit).setOnClickListener {
