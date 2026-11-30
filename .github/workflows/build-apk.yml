@@ -26,19 +26,23 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Decode debug keystore and app icon
+      - name: Decode release keystore and app icon
         run: |
-          if [ -f debug.keystore.b64 ]; then base64 -d debug.keystore.b64 > debug.keystore; fi
+          if [ -f release.keystore.b64 ]; then base64 -d release.keystore.b64 > release.keystore; fi
           if [ -f app-icon.png.b64 ]; then mkdir -p app/src/main/res/mipmap-xxxhdpi && base64 -d app-icon.png.b64 > app/src/main/res/mipmap-xxxhdpi/ic_launcher.png; fi
 
-      - name: Build debug APK
-        run: gradle :app:assembleDebug --stacktrace
+      - name: Build release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: clockwidget
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: ./gradlew assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: persian-clock-widget-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: clock-widget-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
 
       - name: Keep only the last two runs
         if: success()
