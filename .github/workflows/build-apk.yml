@@ -55,6 +55,18 @@ jobs:
           name: clock-widget-release-apk
           path: app/build/outputs/apk/release/app-release.apk
 
+      - name: Publish release APK
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
+          if gh release view v1.0 >/dev/null 2>&1; then
+            gh release upload v1.0 "$APK" --clobber
+          else
+            gh release create v1.0 "$APK" --title "v1.0" --notes "ساعت سیزده — ویجت ساعت دیجیتال با تاریخ فارسی، مناسبت‌های تقویم ایران، آلارم و ساعت کشورها."
+          fi
+
       - name: Commit release keystore
         if: steps.keystore.outputs.created == 'true'
         run: |
@@ -62,14 +74,3 @@ jobs:
           git config user.email "mrthirteenman@users.noreply.github.com"
           git add release.keystore.b64
           git commit -m "Add release keystore [skip ci]"
-          git push
-
-      - name: Keep only the last two runs
-        if: success()
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api "repos/${{ github.repository }}/actions/workflows/build-apk.yml/runs?per_page=100" --jq '.workflow_runs[2:] | .[].id' | while read -r id; do
-            gh api -X DELETE "repos/${{ github.repository }}/actions/runs/$id" || true
-          done
