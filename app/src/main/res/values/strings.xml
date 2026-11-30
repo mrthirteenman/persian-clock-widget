@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ساعت فارسی</string>
+    <string name="widget_name">ساعت فارسی</string>
+    <string name="main_help">برای اضافه کردن ویجت، روی صفحه‌ی اصلی نگه دارید، «ویجت‌ها» را انتخاب کنید و «ساعت فارسی» را روی صفحه بکشید.</string>
+    <string name="main_close">بستن</string>
+</resources>
