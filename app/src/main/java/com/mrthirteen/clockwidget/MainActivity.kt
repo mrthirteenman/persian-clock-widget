@@ -55,6 +55,13 @@ class MainActivity : Activity() {
                     ZoneStore.setZoneId(this@MainActivity, selected)
                     refreshDisplay()
                     ClockWidgetProvider.refreshWidgets(this@MainActivity)
+                    // The stored alarm wall time now means the new zone's
+                    // time, so re-schedule it for the new zone.
+                    AlarmStore.getAlarm(this@MainActivity)?.let { alarm ->
+                        AlarmScheduler.schedule(
+                            this@MainActivity, alarm.first, alarm.second
+                        )
+                    }
                 }
             }
 

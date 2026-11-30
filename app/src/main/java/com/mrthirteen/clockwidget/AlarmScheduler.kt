@@ -20,8 +20,10 @@ object AlarmScheduler {
         }
     }
 
+    /** Schedule the alarm for the given wall time in the widget's timezone. */
     fun schedule(context: Context, hour: Int, minute: Int) {
-        val trigger = Calendar.getInstance().apply {
+        val zone = ZoneStore.getZone(context)
+        val trigger = Calendar.getInstance(zone).apply {
             set(Calendar.HOUR_OF_DAY, hour)
             set(Calendar.MINUTE, minute)
             set(Calendar.SECOND, 0)
