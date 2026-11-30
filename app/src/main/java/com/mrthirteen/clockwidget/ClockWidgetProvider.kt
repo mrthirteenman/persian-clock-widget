@@ -43,11 +43,13 @@ class ClockWidgetProvider : AppWidgetProvider() {
 
     override fun onEnabled(context: Context) {
         scheduleNextUpdate(context)
+        ClockTickService.ensureRunning(context)
     }
 
     override fun onDisabled(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         alarmManager.cancel(updatePendingIntent(context))
+        ClockTickService.stop(context)
     }
 
     companion object {
@@ -67,6 +69,9 @@ class ClockWidgetProvider : AppWidgetProvider() {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             // Chain one exact alarm at a time: setRepeating() is inexact on
             // Android 12+ and gets batched, so the seconds would not tick.
+            // This chain is now only a fallback: the ClockTickService is the
+            // primary per-second ticker, and this keeps the widget alive
+            // while the service is being restarted.
             val triggerAt = System.currentTimeMillis() + 1_000
             val canExact = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                 alarmManager.canScheduleExactAlarms()
@@ -150,6 +155,9 @@ class ClockWidgetProvider : AppWidgetProvider() {
             // Restart the per-second chain too: opening the app should revive
             // ticking if it ever stopped.
             scheduleNextUpdate(context)
+            // And revive the tick service: it is the primary per-second
+            // ticker, the alarm chain above is only its fallback.
+            ClockTickService.ensureRunning(context)
         }
     }
 }

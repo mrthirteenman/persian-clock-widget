@@ -23,6 +23,16 @@ android {
             keyPassword 'android'
             storeType 'pkcs12'
         }
+        release {
+            // Release key: the keystore file (release.keystore.b64, decoded
+            // by the workflow) lives in the repo root; the passwords come
+            // from GitHub Secrets so they are never in the repo.
+            storeFile file('../release.keystore')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias System.getenv('KEY_ALIAS')
+            keyPassword System.getenv('KEY_PASSWORD')
+            storeType 'pkcs12'
+        }
     }
 
     buildTypes {
@@ -31,6 +41,7 @@ android {
         }
         release {
             minifyEnabled false
+            signingConfig signingConfigs.release
         }
     }
 
