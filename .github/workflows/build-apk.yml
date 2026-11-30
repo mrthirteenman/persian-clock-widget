@@ -26,9 +26,10 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Decode debug keystore
+      - name: Decode debug keystore and app icon
         run: |
           if [ -f debug.keystore.b64 ]; then base64 -d debug.keystore.b64 > debug.keystore; fi
+          if [ -f app-icon.png.b64 ]; then mkdir -p app/src/main/res/mipmap-xxxhdpi && base64 -d app-icon.png.b64 > app/src/main/res/mipmap-xxxhdpi/ic_launcher.png; fi
 
       - name: Build debug APK
         run: gradle :app:assembleDebug --stacktrace
