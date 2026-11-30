@@ -66,15 +66,16 @@ class ClockWidgetProvider : AppWidgetProvider() {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             alarmManager.setRepeating(
                 AlarmManager.RTC,
-                System.currentTimeMillis() + 60_000,
-                60_000,
+                System.currentTimeMillis() + 1_000,
+                1_000,
                 updatePendingIntent(context)
             )
         }
 
         fun updateWidget(context: Context, manager: AppWidgetManager, widgetId: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_clock)
-            views.setTextViewText(R.id.widget_time, JalaliDate.timeLine())
+            views.setTextViewText(R.id.widget_time, JalaliDate.timeLine12())
+            views.setTextViewText(R.id.widget_ampm, JalaliDate.ampm())
             views.setTextViewText(R.id.widget_date, JalaliDate.todayLine())
             views.setTextViewText(R.id.widget_credit, "instagram.com/armin13amiri")
             val openClock = Intent(AlarmClock.ACTION_SHOW_ALARMS).apply {

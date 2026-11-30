@@ -12,7 +12,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         findViewById<TextView>(R.id.main_date).text = JalaliDate.todayLine()
-        findViewById<TextView>(R.id.main_time).text = JalaliDate.timeLine()
+        findViewById<TextView>(R.id.main_time).text = JalaliDate.timeLine12() + " " + JalaliDate.ampm()
         findViewById<TextView>(R.id.main_credit).setOnClickListener {
             startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse("https://instagram.com/armin13amiri"))

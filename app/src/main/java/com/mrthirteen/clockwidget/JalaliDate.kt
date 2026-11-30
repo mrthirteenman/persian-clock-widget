@@ -61,11 +61,20 @@ object JalaliDate {
         return "$weekday، ${toPersianDigits(jd.toString())} ${MONTHS[jm - 1]} ${toPersianDigits(jy.toString())}"
     }
 
-    /** Current time as HH:MM with Persian digits, e.g. «۲۳:۰۵». */
-    fun timeLine(): String {
+    /** Current time as 12-hour HH:MM:SS with Persian digits, e.g. «۰۹:۳۸:۲۵». */
+    fun timeLine12(): String {
         val cal = Calendar.getInstance()
-        val hh = cal.get(Calendar.HOUR_OF_DAY).toString().padStart(2, '0')
+        var h = cal.get(Calendar.HOUR_OF_DAY) % 12
+        if (h == 0) h = 12
+        val hh = h.toString().padStart(2, '0')
         val mm = cal.get(Calendar.MINUTE).toString().padStart(2, '0')
-        return toPersianDigits("$hh:$mm")
+        val ss = cal.get(Calendar.SECOND).toString().padStart(2, '0')
+        return toPersianDigits("$hh:$mm:$ss")
+    }
+
+    /** «صبح» before noon, «عصر» after noon. */
+    fun ampm(): String {
+        val cal = Calendar.getInstance()
+        return if (cal.get(Calendar.HOUR_OF_DAY) < 12) "صبح" else "عصر"
     }
 }
