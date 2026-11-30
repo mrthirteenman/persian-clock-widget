@@ -7,7 +7,10 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.Spinner
 import android.widget.TextView
 
 class MainActivity : Activity() {
@@ -17,8 +20,7 @@ class MainActivity : Activity() {
         // Refresh the widget whenever the app is opened, so after an update
         // the widget comes back up without needing a phone reboot.
         ClockWidgetProvider.refreshWidgets(this)
-        findViewById<TextView>(R.id.main_date).text = JalaliDate.todayLine()
-        findViewById<TextView>(R.id.main_time).text = JalaliDate.timeLine12() + " " + JalaliDate.ampm()
+        refreshDisplay()
         // Without the exact-alarm permission Android batches the per-second
         // alarms, so the seconds jump instead of ticking. Surface the grant
         // here so it cannot be missed.
@@ -33,6 +35,31 @@ class MainActivity : Activity() {
         } else {
             permissionButton.visibility = View.GONE
         }
+        // Timezone picker: the widget shows the selected zone's time.
+        val zoneSpinner = findViewById<Spinner>(R.id.main_zone)
+        zoneSpinner.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            ZoneStore.ZONES.map { it.first }
+        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        val currentId = ZoneStore.getZoneId(this)
+        zoneSpinner.setSelection(
+            ZoneStore.ZONES.indexOfFirst { it.second == currentId }.coerceAtLeast(0)
+        )
+        zoneSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>, view: View?, position: Int, id: Long
+            ) {
+                val selected = ZoneStore.ZONES[position].second
+                if (selected != ZoneStore.getZoneId(this@MainActivity)) {
+                    ZoneStore.setZoneId(this@MainActivity, selected)
+                    refreshDisplay()
+                    ClockWidgetProvider.refreshWidgets(this@MainActivity)
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
         findViewById<TextView>(R.id.main_credit).setOnClickListener {
             startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse("https://instagram.com/armin13amiri"))
@@ -42,5 +69,12 @@ class MainActivity : Activity() {
             startActivity(Intent(this, AlarmActivity::class.java))
         }
         findViewById<Button>(R.id.main_close).setOnClickListener { finish() }
+    }
+
+    private fun refreshDisplay() {
+        val zone = ZoneStore.getZone(this)
+        findViewById<TextView>(R.id.main_date).text = JalaliDate.todayLine(zone)
+        findViewById<TextView>(R.id.main_time).text =
+            JalaliDate.timeLine12(zone) + " " + JalaliDate.ampm(zone)
     }
 }

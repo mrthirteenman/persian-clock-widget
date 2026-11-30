@@ -83,12 +83,13 @@ class ClockWidgetProvider : AppWidgetProvider() {
 
         fun updateWidget(context: Context, manager: AppWidgetManager, widgetId: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_clock)
-            views.setTextViewText(R.id.widget_time, JalaliDate.timeLine12())
-            views.setTextViewText(R.id.widget_ampm, JalaliDate.ampm())
-            views.setTextViewText(R.id.widget_date, JalaliDate.todayLine())
+            val zone = ZoneStore.getZone(context)
+            views.setTextViewText(R.id.widget_time, JalaliDate.timeLine12(zone))
+            views.setTextViewText(R.id.widget_ampm, JalaliDate.ampm(zone))
+            views.setTextViewText(R.id.widget_date, JalaliDate.todayLine(zone))
             // Occasion days: show the occasion in gold next to the date;
             // normal days: show the Instagram credit there instead.
-            val occasion = PersianOccasions.todayOccasion()
+            val occasion = PersianOccasions.todayOccasion(zone)
             if (occasion != null) {
                 views.setTextViewText(R.id.widget_occasion, "• $occasion")
                 views.setViewVisibility(R.id.widget_occasion, View.VISIBLE)

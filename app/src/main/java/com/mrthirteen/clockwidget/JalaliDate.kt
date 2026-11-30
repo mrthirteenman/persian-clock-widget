@@ -1,6 +1,7 @@
 package com.mrthirteen.clockwidget
 
 import java.util.Calendar
+import java.util.TimeZone
 
 object JalaliDate {
 
@@ -49,9 +50,9 @@ object JalaliDate {
         return Triple(jy, jm, jd)
     }
 
-    /** Full Persian date line for today, e.g. «دوشنبه، ۹ آذر ۱۴۰۵». */
-    fun todayLine(): String {
-        val cal = Calendar.getInstance()
+    /** Full Persian date line for today in the given zone, e.g. «دوشنبه، ۹ آذر ۱۴۰۵». */
+    fun todayLine(zone: TimeZone = TimeZone.getDefault()): String {
+        val cal = Calendar.getInstance(zone)
         val (jy, jm, jd) = gregorianToJalali(
             cal.get(Calendar.YEAR),
             cal.get(Calendar.MONTH) + 1,
@@ -62,8 +63,8 @@ object JalaliDate {
     }
 
     /** Current time as 12-hour HH:MM:SS with Persian digits, e.g. «۰۹:۳۸:۲۵». */
-    fun timeLine12(): String {
-        val cal = Calendar.getInstance()
+    fun timeLine12(zone: TimeZone = TimeZone.getDefault()): String {
+        val cal = Calendar.getInstance(zone)
         var h = cal.get(Calendar.HOUR_OF_DAY) % 12
         if (h == 0) h = 12
         val hh = h.toString().padStart(2, '0')
@@ -81,8 +82,8 @@ object JalaliDate {
     }
 
     /** «صبح» before noon, «عصر» after noon. */
-    fun ampm(): String {
-        val cal = Calendar.getInstance()
+    fun ampm(zone: TimeZone = TimeZone.getDefault()): String {
+        val cal = Calendar.getInstance(zone)
         return if (cal.get(Calendar.HOUR_OF_DAY) < 12) "صبح" else "عصر"
     }
 }

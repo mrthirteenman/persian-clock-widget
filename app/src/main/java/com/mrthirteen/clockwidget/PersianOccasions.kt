@@ -1,6 +1,7 @@
 package com.mrthirteen.clockwidget
 
 import java.util.Calendar
+import java.util.TimeZone
 
 /**
  * Official Iranian calendar occasions, shown on the widget when today has one.
@@ -94,8 +95,8 @@ object PersianOccasions {
     }
 
     /** Today's occasion text, e.g. «🎉 جشن نوروز • تعطیل», or null when there is none. */
-    fun todayOccasion(): String? {
-        val cal = Calendar.getInstance()
+    fun todayOccasion(zone: TimeZone = TimeZone.getDefault()): String? {
+        val cal = Calendar.getInstance(zone)
         val gy = cal.get(Calendar.YEAR)
         val gm = cal.get(Calendar.MONTH) + 1
         val gd = cal.get(Calendar.DAY_OF_MONTH)
