@@ -30,10 +30,17 @@
             android:text="تکرار در روزهای (خالی = فقط یک بار):"
             android:textSize="16sp" />
 
+        <!-- v1.2: RTL row — Saturday (شنبه) first on the RIGHT, Friday
+             (جمعه) last on the LEFT. Each button auto-shrinks its text
+             (11sp down to 8sp) so the full day name always fits on ONE
+             line: «چهارشنبه»/«پنجشنبه» are ~45dp wide at 9sp in a
+             ~44dp (360dp screen) to ~52dp (412dp screen) 1/7-width
+             button, so fixed 11sp wrapped them onto two lines. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:layoutDirection="rtl"
             android:orientation="horizontal">
 
             <ToggleButton
@@ -41,6 +48,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:autoSizeMaxTextSize="11sp"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:padding="2dp"
+                android:singleLine="true"
                 android:textOff="شنبه"
                 android:textOn="شنبه"
                 android:textSize="11sp" />
@@ -50,6 +66,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:autoSizeMaxTextSize="11sp"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:padding="2dp"
+                android:singleLine="true"
                 android:textOff="یکشنبه"
                 android:textOn="یکشنبه"
                 android:textSize="11sp" />
@@ -59,6 +84,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:autoSizeMaxTextSize="11sp"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:padding="2dp"
+                android:singleLine="true"
                 android:textOff="دوشنبه"
                 android:textOn="دوشنبه"
                 android:textSize="11sp" />
@@ -68,6 +102,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:autoSizeMaxTextSize="11sp"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:padding="2dp"
+                android:singleLine="true"
                 android:textOff="سه‌شنبه"
                 android:textOn="سه‌شنبه"
                 android:textSize="11sp" />
@@ -77,6 +120,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:autoSizeMaxTextSize="11sp"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:padding="2dp"
+                android:singleLine="true"
                 android:textOff="چهارشنبه"
                 android:textOn="چهارشنبه"
                 android:textSize="11sp" />
@@ -86,6 +138,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:autoSizeMaxTextSize="11sp"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:padding="2dp"
+                android:singleLine="true"
                 android:textOff="پنجشنبه"
                 android:textOn="پنجشنبه"
                 android:textSize="11sp" />
@@ -95,6 +156,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:autoSizeMaxTextSize="11sp"
+                android:autoSizeMinTextSize="8sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:maxLines="1"
+                android:minHeight="0dp"
+                android:minWidth="0dp"
+                android:padding="2dp"
+                android:singleLine="true"
                 android:textOff="جمعه"
                 android:textOn="جمعه"
                 android:textSize="11sp" />

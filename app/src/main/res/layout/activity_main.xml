@@ -76,6 +76,17 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp" />
 
+    <!-- v1.2: azan sound on/off (default ON). When on, a short 7-second
+         azan sound plays at each prayer time for the selected city. -->
+    <Switch
+        android:id="@+id/main_azan_sound"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:checked="true"
+        android:text="@string/main_azan_sound_label"
+        android:textSize="16sp" />
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

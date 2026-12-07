@@ -38,6 +38,7 @@ class AlarmReceiver : BroadcastReceiver() {
                         AlarmStore.getRepeatDays(context)
                     )
                 }
+                AzanScheduler.scheduleNext(context)
                 ClockWidgetProvider.refreshWidgets(context)
             }
         }

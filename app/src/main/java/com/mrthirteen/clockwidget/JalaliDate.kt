@@ -93,6 +93,14 @@ object JalaliDate {
         return toPersianDigits("%02d:%02d".format(h, minute)) + " $label"
     }
 
+    /** Format a 24-hour time as 24-hour HH:MM with Persian digits,
+     *  e.g. «۱۴:۳۳». No AM/PM suffix — used by the prayer chip (v1.2),
+     *  where a 12-hour time without its صبح/عصر label would be ambiguous
+     *  (e.g. عصر at 14:33 would read ۰۲:۳۳). */
+    fun formatTime24(hour: Int, minute: Int): String {
+        return toPersianDigits("%02d:%02d".format(hour % 24, minute))
+    }
+
     /** «صبح» before noon, «عصر» after noon. */
     fun ampm(zone: TimeZone = TimeZone.getDefault()): String {
         val cal = Calendar.getInstance(zone)

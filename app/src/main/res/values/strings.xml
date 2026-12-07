@@ -8,6 +8,7 @@
     <string name="main_azan_label">شهر اذان</string>
     <string name="main_azan_province_label">استان / منطقه</string>
     <string name="main_azan_city_label">شهر</string>
+    <string name="main_azan_sound_label">صدای اذان</string>
     <string name="main_permission">⏰ برای به‌روز شدن دقیق ویجت، مجوز آلارم دقیق رو بده</string>
     <string name="creator_label">سازنده: instagram.com/armin13amiri</string>
     <string name="widget_credit">instagram.com/armin13amiri</string>

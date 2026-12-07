@@ -114,8 +114,10 @@ object PrayerTimes {
             else sunset?.let { fixHour(it + 1.5) }
 
         val out = ArrayList<Pair<String, Double>>()
-        fajr?.let { out.add(Pair("فجر", it)) }
-        sunrise?.let { out.add(Pair("طلوع", it)) }
+        // v1.2: Fajr is shown as «صبح» (اذان صبح), and طلوع (sunrise) is
+        // not an azan, so it is not listed — the chip shows the next
+        // actual azan only.
+        fajr?.let { out.add(Pair("صبح", it)) }
         out.add(Pair("ظهر", noon))
         asr?.let { out.add(Pair("عصر", it)) }
         sunset?.let { out.add(Pair("مغرب", it)) }
@@ -148,7 +150,7 @@ object PrayerTimes {
         val ty = tomorrow.get(Calendar.YEAR)
         val tm = tomorrow.get(Calendar.MONTH) + 1
         val td = tomorrow.get(Calendar.DAY_OF_MONTH)
-        val fajr = timesForDate(ty, tm, td, lat, lon, zone).firstOrNull { it.first == "فجر" }
+        val fajr = timesForDate(ty, tm, td, lat, lon, zone).firstOrNull { it.first == "صبح" }
         if (fajr != null) {
             val hour = floor(fajr.second).toInt()
             var minute = ((fajr.second - hour) * 60.0 + 0.5).toInt()
@@ -157,14 +159,79 @@ object PrayerTimes {
                 minute -= 60
                 hh += 1
             }
-            return Triple("فجر", hh % 24, minute)
+            return Triple("صبح", hh % 24, minute)
         }
         return Triple("ظهر", 12, 0)
     }
 
-    /** Chip text, e.g. «🕌 مغرب ۰۵:۱۲ عصر» (12-hour, Persian digits). */
+    /**
+     * (name, epoch millis) of the next azan (today if one is still ahead,
+     * otherwise tomorrow's صبح), for the selected azan city.
+     * Used by AzanScheduler: the name travels in the alarm intent so the
+     * notification names the prayer that just fired — at the exact
+     * trigger minute, nextPrayer() would already return the FOLLOWING
+     * prayer, so the name must come from here, not from a fresh lookup.
+     */
+    fun nextPrayerWithTrigger(context: Context): Pair<String, Long> {
+        val city = AzanCities.getAzanCity(context)
+        val zone = TimeZone.getTimeZone(city.zoneId)
+        val (lat, lon) = Pair(city.lat, city.lon)
+        val now = Calendar.getInstance(zone)
+        val y = now.get(Calendar.YEAR)
+        val m = now.get(Calendar.MONTH) + 1
+        val d = now.get(Calendar.DAY_OF_MONTH)
+        val nowMinutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
+        for ((name, h) in timesForDate(y, m, d, lat, lon, zone)) {
+            val hour = floor(h).toInt()
+            var minute = ((h - hour) * 60.0 + 0.5).toInt()
+            var hh = hour
+            if (minute >= 60) {
+                minute -= 60
+                hh += 1
+            }
+            if (hh * 60 + minute > nowMinutes) {
+                val trigger = Calendar.getInstance(zone).apply {
+                    set(Calendar.HOUR_OF_DAY, hh % 24)
+                    set(Calendar.MINUTE, minute)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }.timeInMillis
+                return Pair(name, trigger)
+            }
+        }
+        // Tomorrow's صبح.
+        val tomorrow = Calendar.getInstance(zone).apply { add(Calendar.DAY_OF_YEAR, 1) }
+        val ty = tomorrow.get(Calendar.YEAR)
+        val tm = tomorrow.get(Calendar.MONTH) + 1
+        val td = tomorrow.get(Calendar.DAY_OF_MONTH)
+        val fajr = timesForDate(ty, tm, td, lat, lon, zone).firstOrNull { it.first == "صبح" }
+        val (fh, fm) = if (fajr != null) {
+            val hour = floor(fajr.second).toInt()
+            var minute = ((fajr.second - hour) * 60.0 + 0.5).toInt()
+            var hh = hour
+            if (minute >= 60) {
+                minute -= 60
+                hh += 1
+            }
+            Pair(hh % 24, minute)
+        } else {
+            Pair(5, 30)
+        }
+        val trigger = tomorrow.apply {
+            set(Calendar.HOUR_OF_DAY, fh)
+            set(Calendar.MINUTE, fm)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        return Pair("صبح", trigger)
+    }
+
+    /** Chip text, e.g. «🕌 اذان ظهر ۱۱:۵۶» (24-hour, Persian digits).
+     *  v1.2: 24-hour with NO صبح/عصر suffix — the old 12-hour label
+     *  collided with the prayer names صبح/عصر, and 12-hour without
+     *  the label would be ambiguous (عصر at 14:33 would read ۰۲:۳۳). */
     fun nextPrayerLine(context: Context): String {
         val (name, hour, minute) = nextPrayer(context)
-        return "🕌 $name ${JalaliDate.formatTime12(hour, minute)}"
+        return "🕌 اذان $name ${JalaliDate.formatTime24(hour, minute)}"
     }
 }

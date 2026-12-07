@@ -11,6 +11,7 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.Spinner
+import android.widget.Switch
 import android.widget.TextView
 
 class MainActivity : Activity() {
@@ -20,6 +21,8 @@ class MainActivity : Activity() {
         // Refresh the widget whenever the app is opened, so after an update
         // the widget comes back up without needing a phone reboot.
         ClockWidgetProvider.refreshWidgets(this)
+        // v1.2: (re)schedule the next azan sound for the selected city.
+        AzanScheduler.scheduleNext(this)
         refreshDisplay()
         // The per-minute widget updates and the alarm use exact alarms, so
         // without the permission Android batches them. Surface the grant
@@ -103,6 +106,7 @@ class MainActivity : Activity() {
                 if (first != AzanCities.getAzanCityName(this@MainActivity)) {
                     AzanCities.setAzanCity(this@MainActivity, first)
                     ClockWidgetProvider.refreshWidgets(this@MainActivity)
+                    AzanScheduler.scheduleNext(this@MainActivity)
                 }
                 azanSpinner.setSelection(0)
             }
@@ -118,6 +122,7 @@ class MainActivity : Activity() {
                 if (selected != AzanCities.getAzanCityName(this@MainActivity)) {
                     AzanCities.setAzanCity(this@MainActivity, selected)
                     ClockWidgetProvider.refreshWidgets(this@MainActivity)
+                    AzanScheduler.scheduleNext(this@MainActivity)
                 }
             }
 
@@ -134,6 +139,14 @@ class MainActivity : Activity() {
         provinceSpinner.setSelection(savedGroup)
         azanSpinner.setSelection(savedCity)
         restoringAzan = false
+        // v1.2: azan sound switch (default ON). Off cancels the scheduled
+        // azan alarm; on re-schedules it for the next prayer.
+        val azanSoundSwitch = findViewById<Switch>(R.id.main_azan_sound)
+        azanSoundSwitch.isChecked = AzanScheduler.isEnabled(this)
+        azanSoundSwitch.setOnCheckedChangeListener { _, checked ->
+            AzanScheduler.setEnabled(this, checked)
+            AzanScheduler.scheduleNext(this)
+        }
         findViewById<TextView>(R.id.main_credit).setOnClickListener {
             startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse("https://instagram.com/armin13amiri"))
