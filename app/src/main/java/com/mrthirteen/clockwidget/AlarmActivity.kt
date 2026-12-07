@@ -1,7 +1,9 @@
 package com.mrthirteen.clockwidget
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -43,6 +45,24 @@ class AlarmActivity : Activity() {
     // this the «تمام هفته» listener and the day listeners would ping-pong.
     private var syncingWeek = false
 
+    // Guard: listeners must not auto-save while the saved state is still
+    // being loaded into the UI in onCreate (e.g. programmatic
+    // setHour/setChecked firing a listener would save half-loaded days).
+    private var uiReady = false
+
+    // Auto-save: picking the time or toggling a day already IS setting
+    // the alarm manually, so there is no confirm button any more. Every
+    // change saves immediately and the status line confirms it.
+    private fun saveAlarmFromUi() {
+        if (!uiReady) return
+        val picker = findViewById<TimePicker>(R.id.alarm_picker)
+        val days = selectedDays()
+        AlarmStore.saveAlarm(this, picker.hour, picker.minute, days)
+        AlarmScheduler.schedule(this, picker.hour, picker.minute, days)
+        ClockWidgetProvider.refreshWidgets(this)
+        updateStatus()
+    }
+
     private fun selectedDays(): Set<Int> {
         return dayButtons.filter { (_, id) ->
             findViewById<ToggleButton>(id).isChecked
@@ -74,12 +94,13 @@ class AlarmActivity : Activity() {
         val allWeekButton = findViewById<ToggleButton>(R.id.day_all)
         allWeekButton.isChecked = savedDays == allDays
         // Tapping a single day keeps «تمام هفته» in sync: it stays
-        // checked only while all 7 days are selected.
+        // checked only while all 7 days are selected. Any change
+        // auto-saves the alarm.
         for ((_, id) in dayButtons) {
             findViewById<ToggleButton>(id).setOnCheckedChangeListener { _, _ ->
                 if (!syncingWeek) {
                     syncAllWeekButton()
-                    updateStatus()
+                    saveAlarmFromUi()
                 }
             }
         }
@@ -91,15 +112,17 @@ class AlarmActivity : Activity() {
                 findViewById<ToggleButton>(id).isChecked = isChecked
             }
             syncingWeek = false
-            updateStatus()
+            saveAlarmFromUi()
         }
+        // Changing the time auto-saves the alarm too.
+        picker.setOnTimeChangedListener { _, _, _ -> saveAlarmFromUi() }
         updateStatus()
-        findViewById<Button>(R.id.alarm_set).setOnClickListener {
-            val days = selectedDays()
-            AlarmStore.saveAlarm(this, picker.hour, picker.minute, days)
-            AlarmScheduler.schedule(this, picker.hour, picker.minute, days)
-            ClockWidgetProvider.refreshWidgets(this)
-            updateStatus()
+        uiReady = true
+        // «راهنما» is ALWAYS visible in the bottom row (never
+        // conditional): it explains what to do if the widget clock
+        // lags behind the phone clock.
+        findViewById<Button>(R.id.alarm_guide).setOnClickListener {
+            showGuideDialog()
         }
         findViewById<Button>(R.id.alarm_cancel).setOnClickListener {
             AlarmStore.clearAlarm(this)
@@ -119,6 +142,40 @@ class AlarmActivity : Activity() {
             permissionButton.visibility = View.GONE
         }
         findViewById<Button>(R.id.alarm_close).setOnClickListener { finish() }
+    }
+
+    /**
+     * Guide dialog: what to do if the widget clock lags behind the
+     * phone clock. On Xiaomi/HyperOS the widget freezes the moment
+     * the app is swiped away unless Autostart is on — and Autostart
+     * lives in the Security app, NOT in Settings (the user searched
+     * Settings and found nothing there).
+     */
+    private fun showGuideDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("راهنما — اگه ساعت ویجت جاموند")
+            .setMessage(
+                "اگه ساعت ویجت از ساعت گوشی عقب می‌مونه:\n" +
+                    "۱) اپ Security (امنیت) رو باز کن، برو Permissions و بعد Autostart، و «ساعت سیزده» رو روشن کن. (Autostart توی تنظیمات گوشی نیست!)\n" +
+                    "۲) توی تنظیمات اپ، Battery saver رو روی No restrictions بذار و «Pause app activity if unused» رو خاموش کن."
+            )
+            .setPositiveButton("باشه", null)
+            .setNeutralButton("باز کردن اپ Security") { _, _ ->
+                val security = packageManager.getLaunchIntentForPackage(
+                    "com.miui.securitycenter"
+                )
+                if (security != null) {
+                    startActivity(security)
+                } else {
+                    startActivity(
+                        Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:$packageName")
+                        )
+                    )
+                }
+            }
+            .show()
     }
 
     private fun updateStatus() {

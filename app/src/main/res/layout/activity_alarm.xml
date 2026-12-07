@@ -200,8 +200,12 @@
             android:text="اجازه‌ی آلارم دقیق"
             android:visibility="gone" />
 
-        <!-- The three actions side by side in ONE row at the bottom,
-             freeing the space above for the two weekday rows. -->
+        <!-- The three items side by side in ONE row at the bottom.
+             «راهنما» replaces the old «تنظیم آلارم» button: picking the
+             time and the days already IS setting the alarm manually, so
+             a confirm button was redundant. The guide opens a dialog
+             explaining what to do if the widget clock lags; it is
+             ALWAYS visible, never conditional. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -210,13 +214,13 @@
             android:orientation="horizontal">
 
             <Button
-                android:id="@+id/alarm_set"
+                android:id="@+id/alarm_guide"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_margin="4dp"
                 android:layout_weight="1"
                 android:minHeight="48dp"
-                android:text="تنظیم آلارم"
+                android:text="راهنما"
                 android:textSize="14sp" />
 
             <Button
