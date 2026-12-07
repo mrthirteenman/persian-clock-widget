@@ -14,14 +14,29 @@ class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             AlarmScheduler.ACTION_ALARM_FIRE -> {
-                AlarmStore.setEnabled(context, false)
+                val repeatDays = AlarmStore.getRepeatDays(context)
+                if (repeatDays.isNotEmpty()) {
+                    // Repeating alarm: stay enabled and schedule the next
+                    // occurrence on one of the selected days.
+                    val alarm = AlarmStore.getAlarm(context)
+                    if (alarm != null) {
+                        AlarmScheduler.schedule(
+                            context, alarm.first, alarm.second, repeatDays
+                        )
+                    }
+                } else {
+                    AlarmStore.setEnabled(context, false)
+                }
                 showAlarmNotification(context)
                 ClockWidgetProvider.refreshWidgets(context)
             }
             Intent.ACTION_BOOT_COMPLETED -> {
                 val alarm = AlarmStore.getAlarm(context)
                 if (alarm != null) {
-                    AlarmScheduler.schedule(context, alarm.first, alarm.second)
+                    AlarmScheduler.schedule(
+                        context, alarm.first, alarm.second,
+                        AlarmStore.getRepeatDays(context)
+                    )
                 }
                 ClockWidgetProvider.refreshWidgets(context)
             }

@@ -43,13 +43,11 @@ class ClockWidgetProvider : AppWidgetProvider() {
 
     override fun onEnabled(context: Context) {
         scheduleNextUpdate(context)
-        ClockTickService.ensureRunning(context)
     }
 
     override fun onDisabled(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         alarmManager.cancel(updatePendingIntent(context))
-        ClockTickService.stop(context)
     }
 
     companion object {
@@ -65,14 +63,16 @@ class ClockWidgetProvider : AppWidgetProvider() {
             )
         }
 
+        /**
+         * v1.1: the widget shows HH:MM only, so it only needs one update per
+         * minute. Chain one exact alarm at a time, aligned to the start of
+         * the next minute. No foreground service, no per-second ticking,
+         * no persistent notification.
+         */
         private fun scheduleNextUpdate(context: Context) {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-            // Chain one exact alarm at a time: setRepeating() is inexact on
-            // Android 12+ and gets batched, so the seconds would not tick.
-            // This chain is now only a fallback: the ClockTickService is the
-            // primary per-second ticker, and this keeps the widget alive
-            // while the service is being restarted.
-            val triggerAt = System.currentTimeMillis() + 1_000
+            val now = System.currentTimeMillis()
+            val triggerAt = now + (60_000 - now % 60_000)
             val canExact = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                 alarmManager.canScheduleExactAlarms()
             if (canExact) {
@@ -89,11 +89,20 @@ class ClockWidgetProvider : AppWidgetProvider() {
         fun updateWidget(context: Context, manager: AppWidgetManager, widgetId: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_clock)
             val zone = ZoneStore.getZone(context)
-            views.setTextViewText(R.id.widget_time, JalaliDate.timeLine12(zone))
+            // v1.1: HH:MM only — no seconds on the widget.
+            views.setTextViewText(R.id.widget_time, JalaliDate.timeLine12Minutes(zone))
             views.setTextViewText(R.id.widget_ampm, JalaliDate.ampm(zone))
+            // Next-prayer chip: fits in the space freed by removing the
+            // seconds. Offline calculation, approximate times. Uses the
+            // separately selected azan city (AzanCities), not the widget
+            // timezone.
+            views.setTextViewText(
+                R.id.widget_prayer, PrayerTimes.nextPrayerLine(context)
+            )
             views.setTextViewText(R.id.widget_date, JalaliDate.todayLine(zone))
             // Occasion days: show the occasion in gold next to the date;
             // normal days: show the Instagram credit there instead.
+            // (v1.0 behaviour, kept in v1.1.)
             val occasion = PersianOccasions.todayOccasion(zone)
             if (occasion != null) {
                 views.setTextViewText(R.id.widget_occasion, "• $occasion")
@@ -152,12 +161,9 @@ class ClockWidgetProvider : AppWidgetProvider() {
             for (id in ids) {
                 updateWidget(context, manager, id)
             }
-            // Restart the per-second chain too: opening the app should revive
-            // ticking if it ever stopped.
+            // Restart the per-minute chain too: opening the app should revive
+            // updates if they ever stopped.
             scheduleNextUpdate(context)
-            // And revive the tick service: it is the primary per-second
-            // ticker, the alarm chain above is only its fallback.
-            ClockTickService.ensureRunning(context)
         }
     }
 }

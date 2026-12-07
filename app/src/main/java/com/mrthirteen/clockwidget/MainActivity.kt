@@ -21,8 +21,8 @@ class MainActivity : Activity() {
         // the widget comes back up without needing a phone reboot.
         ClockWidgetProvider.refreshWidgets(this)
         refreshDisplay()
-        // Without the exact-alarm permission Android batches the per-second
-        // alarms, so the seconds jump instead of ticking. Surface the grant
+        // The per-minute widget updates and the alarm use exact alarms, so
+        // without the permission Android batches them. Surface the grant
         // here so it cannot be missed.
         val permissionButton = findViewById<Button>(R.id.main_permission)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
@@ -59,7 +59,8 @@ class MainActivity : Activity() {
                     // time, so re-schedule it for the new zone.
                     AlarmStore.getAlarm(this@MainActivity)?.let { alarm ->
                         AlarmScheduler.schedule(
-                            this@MainActivity, alarm.first, alarm.second
+                            this@MainActivity, alarm.first, alarm.second,
+                            AlarmStore.getRepeatDays(this@MainActivity)
                         )
                     }
                 }
@@ -67,6 +68,72 @@ class MainActivity : Activity() {
 
             override fun onNothingSelected(parent: AdapterView<*>) {}
         }
+        // Azan-city picker, grouped so the 183 cities are not one long
+        // list: first «استان / منطقه» (31 provinces + «شهرهای جهان»),
+        // then «شهر» with only that group's cities. The prayer chip
+        // shows the selected city's times, independent of the widget
+        // timezone. Default: Tehran.
+        val groups = AzanCities.GROUPS
+        val provinceSpinner = findViewById<Spinner>(R.id.main_azan_province)
+        val azanSpinner = findViewById<Spinner>(R.id.main_azan_city)
+        var restoringAzan = true
+        fun setCityAdapter(cities: List<AzanCity>) {
+            azanSpinner.adapter = ArrayAdapter(
+                this,
+                android.R.layout.simple_spinner_item,
+                cities.map { it.name }
+            ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        }
+        provinceSpinner.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            groups.map { it.first }
+        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        provinceSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>, view: View?, position: Int, id: Long
+            ) {
+                if (restoringAzan) return
+                val cities = groups[position].second
+                setCityAdapter(cities)
+                // The new group's first city (its capital) becomes the
+                // azan city; the city listener below would not fire if
+                // the city position stays 0, so save it here directly.
+                val first = cities[0].name
+                if (first != AzanCities.getAzanCityName(this@MainActivity)) {
+                    AzanCities.setAzanCity(this@MainActivity, first)
+                    ClockWidgetProvider.refreshWidgets(this@MainActivity)
+                }
+                azanSpinner.setSelection(0)
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
+        azanSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>, view: View?, position: Int, id: Long
+            ) {
+                if (restoringAzan) return
+                val selected = groups[provinceSpinner.selectedItemPosition].second[position].name
+                if (selected != AzanCities.getAzanCityName(this@MainActivity)) {
+                    AzanCities.setAzanCity(this@MainActivity, selected)
+                    ClockWidgetProvider.refreshWidgets(this@MainActivity)
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
+        // Restore the saved city: province derived from it, then the city.
+        val savedAzan = AzanCities.getAzanCityName(this)
+        val savedGroup = groups.indexOfFirst { (_, cities) ->
+            cities.any { it.name == savedAzan }
+        }.coerceAtLeast(0)
+        val savedCity = groups[savedGroup].second
+            .indexOfFirst { it.name == savedAzan }.coerceAtLeast(0)
+        setCityAdapter(groups[savedGroup].second)
+        provinceSpinner.setSelection(savedGroup)
+        azanSpinner.setSelection(savedCity)
+        restoringAzan = false
         findViewById<TextView>(R.id.main_credit).setOnClickListener {
             startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse("https://instagram.com/armin13amiri"))

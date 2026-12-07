@@ -18,7 +18,7 @@
             android:id="@+id/widget_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="۰۰:۰۰:۰۰"
+            android:text="۰۰:۰۰"
             android:textColor="#FFFFFF"
             android:textSize="30sp"
             android:textStyle="bold" />
@@ -40,6 +40,16 @@
             android:text="⏰"
             android:textColor="#FFC107"
             android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/widget_prayer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:maxLines="1"
+            android:text="🕌"
+            android:textColor="#FFE082"
+            android:textSize="11sp" />
 
     </LinearLayout>
 

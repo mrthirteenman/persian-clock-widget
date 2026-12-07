@@ -20,8 +20,13 @@ object AlarmScheduler {
         }
     }
 
-    /** Schedule the alarm for the given wall time in the widget's timezone. */
-    fun schedule(context: Context, hour: Int, minute: Int) {
+    /**
+     * Schedule the alarm for the given wall time in the widget's timezone.
+     * With [repeatDays] set, the next occurrence is the nearest upcoming
+     * day whose Calendar.DAY_OF_WEEK is in the set; with no days set the
+     * alarm is one-time (the v1.0 behaviour).
+     */
+    fun schedule(context: Context, hour: Int, minute: Int, repeatDays: Set<Int> = emptySet()) {
         val zone = ZoneStore.getZone(context)
         val trigger = Calendar.getInstance(zone).apply {
             set(Calendar.HOUR_OF_DAY, hour)
@@ -30,6 +35,11 @@ object AlarmScheduler {
             set(Calendar.MILLISECOND, 0)
             if (timeInMillis <= System.currentTimeMillis()) {
                 add(Calendar.DAY_OF_YEAR, 1)
+            }
+            if (repeatDays.isNotEmpty()) {
+                while (get(Calendar.DAY_OF_WEEK) !in repeatDays) {
+                    add(Calendar.DAY_OF_YEAR, 1)
+                }
             }
         }.timeInMillis
         val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager

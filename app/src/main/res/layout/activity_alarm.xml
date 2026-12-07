@@ -24,6 +24,84 @@
             android:layout_marginTop="16dp" />
 
         <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="تکرار در روزهای (خالی = فقط یک بار):"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <ToggleButton
+                android:id="@+id/day_sat"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textOff="شنبه"
+                android:textOn="شنبه"
+                android:textSize="11sp" />
+
+            <ToggleButton
+                android:id="@+id/day_sun"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textOff="یکشنبه"
+                android:textOn="یکشنبه"
+                android:textSize="11sp" />
+
+            <ToggleButton
+                android:id="@+id/day_mon"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textOff="دوشنبه"
+                android:textOn="دوشنبه"
+                android:textSize="11sp" />
+
+            <ToggleButton
+                android:id="@+id/day_tue"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textOff="سه‌شنبه"
+                android:textOn="سه‌شنبه"
+                android:textSize="11sp" />
+
+            <ToggleButton
+                android:id="@+id/day_wed"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textOff="چهارشنبه"
+                android:textOn="چهارشنبه"
+                android:textSize="11sp" />
+
+            <ToggleButton
+                android:id="@+id/day_thu"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textOff="پنجشنبه"
+                android:textOn="پنجشنبه"
+                android:textSize="11sp" />
+
+            <ToggleButton
+                android:id="@+id/day_fri"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textOff="جمعه"
+                android:textOn="جمعه"
+                android:textSize="11sp" />
+
+        </LinearLayout>
+
+        <TextView
             android:id="@+id/alarm_status"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

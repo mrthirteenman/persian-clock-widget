@@ -5,7 +5,10 @@
     <string name="main_help">برای اضافه کردن ویجت، روی صفحه‌ی اصلی نگه دارید، «ویجت‌ها» را انتخاب کنید و «ساعت فارسی» را روی صفحه بکشید.</string>
     <string name="main_close">بستن</string>
     <string name="main_zone_label">منطقه زمانی ویجت</string>
-    <string name="main_permission">⏰ برای تیک خوردن ثانیه، مجوز آلارم دقیق رو بده</string>
+    <string name="main_azan_label">شهر اذان</string>
+    <string name="main_azan_province_label">استان / منطقه</string>
+    <string name="main_azan_city_label">شهر</string>
+    <string name="main_permission">⏰ برای به‌روز شدن دقیق ویجت، مجوز آلارم دقیق رو بده</string>
     <string name="creator_label">سازنده: instagram.com/armin13amiri</string>
     <string name="widget_credit">instagram.com/armin13amiri</string>
 </resources>

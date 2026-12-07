@@ -73,6 +73,18 @@ object JalaliDate {
         return toPersianDigits("$hh:$mm:$ss")
     }
 
+    /** Current time as 12-hour HH:MM with Persian digits, e.g. «۰۹:۳۸».
+     *  Used by the widget (v1.1: no seconds on the widget, so no
+     *  foreground service and no persistent notification). */
+    fun timeLine12Minutes(zone: TimeZone = TimeZone.getDefault()): String {
+        val cal = Calendar.getInstance(zone)
+        var h = cal.get(Calendar.HOUR_OF_DAY) % 12
+        if (h == 0) h = 12
+        val hh = h.toString().padStart(2, '0')
+        val mm = cal.get(Calendar.MINUTE).toString().padStart(2, '0')
+        return toPersianDigits("$hh:$mm")
+    }
+
     /** Format a 24-hour time as 12-hour Persian, e.g. «۰۷:۰۰ صبح». */
     fun formatTime12(hour: Int, minute: Int): String {
         var h = hour % 12
