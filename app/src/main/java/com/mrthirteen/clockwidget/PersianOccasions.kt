@@ -134,6 +134,13 @@ object PersianOccasions {
     Pair(12, 20) to Occasion("ولادت امام موسی کاظم", false, "🎉")
 )
 
+    private fun gregToJdn(gy: Int, gm: Int, gd: Int): Int {
+        val a = (14 - gm) / 12
+        val y = gy + 4800 - a
+        val m = gm + 12 * a - 3
+        return gd + (153 * m + 2) / 5 + 365 * y + y / 4 - y / 100 + y / 400 - 32045
+    }
+
     /** Civil Islamic (Kuwaiti) calendar date -> Julian Day Number. */
     private fun hijriToJdn(hy: Int, hm: Int, hd: Int): Int {
         // ceil(29.5 * (hm - 1)) in integer math: (59 * (hm - 1) + 1) / 2
