@@ -61,10 +61,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK=$(ls app/build/outputs/apk/release/*.apk | head -n 1)
-          if gh release view v1.0 >/dev/null 2>&1; then
-            gh release upload v1.0 "$APK" --clobber
+          if gh release view v1.1 >/dev/null 2>&1; then
+            gh release upload v1.1 "$APK" --clobber
           else
-            gh release create v1.0 "$APK" --title "v1.0" --notes "ساعت سیزده — ویجت ساعت دیجیتال با تاریخ فارسی، مناسبت‌های تقویم ایران، آلارم و ساعت کشورها."
+            gh release create v1.1 "$APK" --title "v1.1" --notes "ساعت سیزده ۱٫۱ — حذف ثانیه‌شمار و ناتیفیکیشن، مناسبت‌های کامل تقویم ایران، چیپ اذان بعدی، آلارم تکرارشونده."
           fi
 
       - name: Commit release keystore
