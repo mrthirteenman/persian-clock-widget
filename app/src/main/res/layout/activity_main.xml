@@ -22,6 +22,60 @@
         android:text="…"
         android:textSize="18sp" />
 
+    <!-- Setup card: shown when the widget can stall after the app is
+         swiped away — exact alarms not granted and/or battery
+         optimisation not ignored. No dismiss button: it hides only
+         when the items are fixed. Autostart lives in the Security app
+         on Xiaomi/HyperOS, NOT in Settings (the user searched Settings
+         and found nothing there). -->
+    <LinearLayout
+        android:id="@+id/main_setup_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="#FFF3CD"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/main_setup_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="اگه ویجت بعد از بستن اپ عقب می‌مونه:\n۱) اپ Security (امنیت) رو باز کن، برو Permissions و بعد Autostart، و «ساعت سیزده» رو روشن کن.\n۲) توی تنظیمات اپ، Battery saver رو روی No restrictions بذار و «Pause app activity if unused» رو خاموش کن."
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layoutDirection="rtl"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/main_setup_security"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="باز کردن اپ Security"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/main_setup_battery"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="تنظیمات باتری"
+                android:textSize="13sp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
     <TextView
         android:id="@+id/main_exact_hint"
         android:layout_width="wrap_content"

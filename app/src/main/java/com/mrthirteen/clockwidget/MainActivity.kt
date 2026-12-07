@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.view.View
 import android.widget.AdapterView
@@ -41,6 +42,7 @@ class MainActivity : Activity() {
             exactHint.visibility = View.GONE
             permissionButton.visibility = View.GONE
         }
+        refreshSetupCard()
         // Timezone picker: the widget shows the selected zone's time.
         val zoneSpinner = findViewById<Spinner>(R.id.main_zone)
         zoneSpinner.adapter = ArrayAdapter(
@@ -159,6 +161,56 @@ class MainActivity : Activity() {
             startActivity(Intent(this, AlarmActivity::class.java))
         }
         findViewById<Button>(R.id.main_close).setOnClickListener { finish() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // The user may come back from Settings/Security having fixed the
+        // items, so re-check: the card hides only when they are fixed.
+        refreshSetupCard()
+    }
+
+    /**
+     * Setup card: the widget freezes the moment the app is swiped away
+     * on MIUI/HyperOS (verified: widget 3 minutes behind, frozen at the
+     * swipe-away moment). Show it when exact alarms are not granted OR
+     * battery optimisation is not ignored for us. Autostart has no
+     * public API to detect, so it is always mentioned in the card text.
+     * No dismiss button — it hides only when the detectable items are
+     * fixed. The Security-app button opens com.miui.securitycenter if
+     * present, else our app's Settings page.
+     */
+    private fun refreshSetupCard() {
+        val card = findViewById<android.widget.LinearLayout>(R.id.main_setup_card)
+        val exactMissing = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            !AlarmScheduler.canScheduleExact(this)
+        val powerManager = getSystemService(POWER_SERVICE) as PowerManager
+        val batteryOptimised = !powerManager.isIgnoringBatteryOptimizations(packageName)
+        if (exactMissing || batteryOptimised) {
+            card.visibility = View.VISIBLE
+            findViewById<Button>(R.id.main_setup_security).setOnClickListener {
+                val security = packageManager.getLaunchIntentForPackage(
+                    "com.miui.securitycenter"
+                )
+                if (security != null) {
+                    startActivity(security)
+                } else {
+                    startActivity(
+                        Intent(
+                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:$packageName")
+                        )
+                    )
+                }
+            }
+            findViewById<Button>(R.id.main_setup_battery).setOnClickListener {
+                startActivity(
+                    Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+                )
+            }
+        } else {
+            card.visibility = View.GONE
+        }
     }
 
     private fun refreshDisplay() {
