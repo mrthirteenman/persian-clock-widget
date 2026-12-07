@@ -30,12 +30,14 @@
             android:text="تکرار در روزهای (خالی = فقط یک بار):"
             android:textSize="16sp" />
 
-        <!-- v1.2: RTL row — Saturday (شنبه) first on the RIGHT, Friday
-             (جمعه) last on the LEFT. Each button auto-shrinks its text
-             (11sp down to 8sp) so the full day name always fits on ONE
-             line: «چهارشنبه»/«پنجشنبه» are ~45dp wide at 9sp in a
-             ~44dp (360dp screen) to ~52dp (412dp screen) 1/7-width
-             button, so fixed 11sp wrapped them onto two lines. -->
+        <!-- Weekdays in TWO rows of four, RTL. Row 1: Sat..Tue, Row 2:
+             Wed, Thu, Fri + «تمام هفته». Saturday is first on the RIGHT.
+             4 buttons per row: on a 360dp screen the content width is
+             360 - 48 = 312dp, so each button is ~78dp wide; «چهارشنبه»
+             at 12sp is ~60dp + padding, so the full day name fits on
+             ONE line at a readable size. No autosize: the v1.1 autosize
+             trick (11sp down to 8sp, minHeight 0dp) shrank the buttons
+             into thin clipped strips in the user's screenshot. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -48,126 +50,121 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="11sp"
-                android:autoSizeMinTextSize="8sp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
                 android:maxLines="1"
-                android:minHeight="0dp"
+                android:minHeight="48dp"
                 android:minWidth="0dp"
-                android:padding="2dp"
+                android:padding="4dp"
                 android:singleLine="true"
                 android:textOff="شنبه"
                 android:textOn="شنبه"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
 
             <ToggleButton
                 android:id="@+id/day_sun"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="11sp"
-                android:autoSizeMinTextSize="8sp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
                 android:maxLines="1"
-                android:minHeight="0dp"
+                android:minHeight="48dp"
                 android:minWidth="0dp"
-                android:padding="2dp"
+                android:padding="4dp"
                 android:singleLine="true"
                 android:textOff="یکشنبه"
                 android:textOn="یکشنبه"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
 
             <ToggleButton
                 android:id="@+id/day_mon"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="11sp"
-                android:autoSizeMinTextSize="8sp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
                 android:maxLines="1"
-                android:minHeight="0dp"
+                android:minHeight="48dp"
                 android:minWidth="0dp"
-                android:padding="2dp"
+                android:padding="4dp"
                 android:singleLine="true"
                 android:textOff="دوشنبه"
                 android:textOn="دوشنبه"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
 
             <ToggleButton
                 android:id="@+id/day_tue"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="11sp"
-                android:autoSizeMinTextSize="8sp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
                 android:maxLines="1"
-                android:minHeight="0dp"
+                android:minHeight="48dp"
                 android:minWidth="0dp"
-                android:padding="2dp"
+                android:padding="4dp"
                 android:singleLine="true"
                 android:textOff="سه‌شنبه"
                 android:textOn="سه‌شنبه"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layoutDirection="rtl"
+            android:orientation="horizontal">
 
             <ToggleButton
                 android:id="@+id/day_wed"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="11sp"
-                android:autoSizeMinTextSize="8sp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
                 android:maxLines="1"
-                android:minHeight="0dp"
+                android:minHeight="48dp"
                 android:minWidth="0dp"
-                android:padding="2dp"
+                android:padding="4dp"
                 android:singleLine="true"
                 android:textOff="چهارشنبه"
                 android:textOn="چهارشنبه"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
 
             <ToggleButton
                 android:id="@+id/day_thu"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="11sp"
-                android:autoSizeMinTextSize="8sp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
                 android:maxLines="1"
-                android:minHeight="0dp"
+                android:minHeight="48dp"
                 android:minWidth="0dp"
-                android:padding="2dp"
+                android:padding="4dp"
                 android:singleLine="true"
                 android:textOff="پنجشنبه"
                 android:textOn="پنجشنبه"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
 
             <ToggleButton
                 android:id="@+id/day_fri"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:autoSizeMaxTextSize="11sp"
-                android:autoSizeMinTextSize="8sp"
-                android:autoSizeStepGranularity="1sp"
-                android:autoSizeTextType="uniform"
                 android:maxLines="1"
-                android:minHeight="0dp"
+                android:minHeight="48dp"
                 android:minWidth="0dp"
-                android:padding="2dp"
+                android:padding="4dp"
                 android:singleLine="true"
                 android:textOff="جمعه"
                 android:textOn="جمعه"
-                android:textSize="11sp" />
+                android:textSize="12sp" />
+
+            <ToggleButton
+                android:id="@+id/day_all"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:minHeight="48dp"
+                android:minWidth="0dp"
+                android:padding="4dp"
+                android:singleLine="true"
+                android:textOff="تمام هفته"
+                android:textOn="تمام هفته"
+                android:textSize="12sp" />
 
         </LinearLayout>
 
@@ -180,20 +177,6 @@
             android:textSize="16sp" />
 
         <Button
-            android:id="@+id/alarm_set"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="تنظیم آلارم" />
-
-        <Button
-            android:id="@+id/alarm_cancel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="لغو آلارم" />
-
-        <Button
             android:id="@+id/alarm_permission"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -201,12 +184,46 @@
             android:text="اجازه‌ی آلارم دقیق"
             android:visibility="gone" />
 
-        <Button
-            android:id="@+id/alarm_close"
-            android:layout_width="wrap_content"
+        <!-- The three actions side by side in ONE row at the bottom,
+             freeing the space above for the two weekday rows. -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="بستن" />
+            android:layout_marginTop="16dp"
+            android:layoutDirection="rtl"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/alarm_set"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="تنظیم آلارم"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/alarm_cancel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="لغو آلارم"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/alarm_close"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="4dp"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:text="بستن"
+                android:textSize="14sp" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

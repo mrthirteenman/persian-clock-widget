@@ -35,10 +35,26 @@ class AlarmActivity : Activity() {
         Calendar.FRIDAY to "جمعه"
     )
 
+    // All 7 weekdays — what «تمام هفته» means. Stored as all 7 days,
+    // so AlarmScheduler repeats the alarm every day.
+    private val allDays = dayButtons.map { (day, _) -> day }.toSet()
+
+    // Guard: programmatic setChecked() fires the listeners too; without
+    // this the «تمام هفته» listener and the day listeners would ping-pong.
+    private var syncingWeek = false
+
     private fun selectedDays(): Set<Int> {
         return dayButtons.filter { (_, id) ->
             findViewById<ToggleButton>(id).isChecked
         }.map { (day, _) -> day }.toSet()
+    }
+
+    private fun syncAllWeekButton() {
+        if (syncingWeek) return
+        syncingWeek = true
+        findViewById<ToggleButton>(R.id.day_all).isChecked =
+            selectedDays() == allDays
+        syncingWeek = false
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,6 +70,28 @@ class AlarmActivity : Activity() {
         val savedDays = AlarmStore.getRepeatDays(this)
         for ((day, id) in dayButtons) {
             findViewById<ToggleButton>(id).isChecked = day in savedDays
+        }
+        val allWeekButton = findViewById<ToggleButton>(R.id.day_all)
+        allWeekButton.isChecked = savedDays == allDays
+        // Tapping a single day keeps «تمام هفته» in sync: it stays
+        // checked only while all 7 days are selected.
+        for ((_, id) in dayButtons) {
+            findViewById<ToggleButton>(id).setOnCheckedChangeListener { _, _ ->
+                if (!syncingWeek) {
+                    syncAllWeekButton()
+                    updateStatus()
+                }
+            }
+        }
+        // «تمام هفته» on selects all 7 days at once; off clears them all.
+        allWeekButton.setOnCheckedChangeListener { _, isChecked ->
+            if (syncingWeek) return@setOnCheckedChangeListener
+            syncingWeek = true
+            for ((_, id) in dayButtons) {
+                findViewById<ToggleButton>(id).isChecked = isChecked
+            }
+            syncingWeek = false
+            updateStatus()
         }
         updateStatus()
         findViewById<Button>(R.id.alarm_set).setOnClickListener {
@@ -86,9 +124,11 @@ class AlarmActivity : Activity() {
     private fun updateStatus() {
         val alarm = AlarmStore.getAlarm(this)
         findViewById<TextView>(R.id.alarm_status).text = if (alarm != null) {
-            val days = AlarmStore.getRepeatDays(this)
+            val days = selectedDays()
             val repeatText = if (days.isEmpty()) {
                 "فقط یک بار"
+            } else if (days == allDays) {
+                "تکرار: تمام هفته"
             } else {
                 "تکرار: " + dayButtons.filter { (day, _) -> day in days }
                     .joinToString("، ") { (day, _) -> dayNames[day] ?: "" }

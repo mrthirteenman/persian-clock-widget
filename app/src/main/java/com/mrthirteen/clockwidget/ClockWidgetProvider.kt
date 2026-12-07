@@ -28,7 +28,8 @@ class ClockWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         when (intent.action) {
-            ACTION_UPDATE_CLOCK, Intent.ACTION_BOOT_COMPLETED -> {
+            ACTION_UPDATE_CLOCK, Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 val manager = AppWidgetManager.getInstance(context)
                 val ids = manager.getAppWidgetIds(
                     ComponentName(context, ClockWidgetProvider::class.java)
@@ -64,10 +65,21 @@ class ClockWidgetProvider : AppWidgetProvider() {
         }
 
         /**
-         * v1.1: the widget shows HH:MM only, so it only needs one update per
+         * The widget shows HH:MM only, so it only needs one update per
          * minute. Chain one exact alarm at a time, aligned to the start of
          * the next minute. No foreground service, no per-second ticking,
          * no persistent notification.
+         *
+         * v1.1 lag fix: RTC_WAKEUP, not RTC. RTC never wakes a sleeping /
+         * dozing phone, so while the phone was locked the alarm simply
+         * never fired and the widget stayed hours behind. RTC_WAKEUP
+         * briefly wakes the device for the update. setExactAndAllowWhileIdle
+         * with the same PendingIntent (FLAG_UPDATE_CURRENT) replaces any
+         * already-scheduled alarm, so calling this on every update path
+         * re-chains the chain even if one alarm was blocked or lost —
+         * the chain is self-healing: onUpdate, onReceive (update / boot /
+         * timezone change / package replaced), onEnabled, refreshWidgets
+         * and every updateWidget call all (re)schedule it.
          */
         private fun scheduleNextUpdate(context: Context) {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -77,11 +89,11 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 alarmManager.canScheduleExactAlarms()
             if (canExact) {
                 alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.RTC, triggerAt, updatePendingIntent(context)
+                    AlarmManager.RTC_WAKEUP, triggerAt, updatePendingIntent(context)
                 )
             } else {
                 alarmManager.setAndAllowWhileIdle(
-                    AlarmManager.RTC, triggerAt, updatePendingIntent(context)
+                    AlarmManager.RTC_WAKEUP, triggerAt, updatePendingIntent(context)
                 )
             }
         }
@@ -151,6 +163,10 @@ class ClockWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.widget_alarm, alarmPending)
             manager.updateAppWidget(widgetId, views)
+            // Self-healing: every widget draw re-chains the next-minute
+            // alarm, so a single blocked/lost alarm can never stall the
+            // widget until the app is opened again.
+            scheduleNextUpdate(context)
         }
 
         fun refreshWidgets(context: Context) {
