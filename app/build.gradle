@@ -6,7 +6,6 @@ plugins {
 android {
     namespace 'com.mrthirteen.clockwidget'
     compileSdk 34
-
     defaultConfig {
         applicationId 'com.mrthirteen.clockwidget'
         minSdk 26
@@ -53,4 +52,23 @@ android {
     kotlinOptions {
         jvmTarget = '17'
     }
+}
+
+// The azan sound (res/raw/azan_short.mp3, 7 s, CC0) is a binary file and
+// cannot be pushed through the GitHub connector, which only accepts UTF-8
+// text. It is stored as base64 text at the repo root (azan_short.mp3.b64)
+// and decoded into res/raw before the resources are merged, so R.raw
+// .azan_short resolves exactly as if the .mp3 had been committed.
+tasks.register('decodeAzanSound') {
+    doLast {
+        def b64File = file('../azan_short.mp3.b64')
+        def outFile = file('src/main/res/raw/azan_short.mp3')
+        if (b64File.exists() && !outFile.exists()) {
+            outFile.parentFile.mkdirs()
+            outFile.bytes = b64File.text.replaceAll('\\s', '').decodeBase64()
+        }
+    }
+}
+tasks.named('preBuild').configure {
+    dependsOn('decodeAzanSound')
 }
