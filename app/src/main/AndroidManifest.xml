@@ -3,6 +3,13 @@
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- USE_EXACT_ALARM (API 33+): auto-granted at install for alarm/clock
+         apps like this one, so canScheduleExactAlarms() is true without
+         the user having to enable anything in Settings. Without it, only
+         SCHEDULE_EXACT_ALARM was declared and the widget almost always
+         fell back to the throttled setAndAllowWhileIdle alarm — and the
+         widget stayed hours behind when the app was closed. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

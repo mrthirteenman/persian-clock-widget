@@ -47,6 +47,8 @@
 
             <ToggleButton
                 android:id="@+id/day_sat"
+                android:background="@drawable/day_toggle_bg"
+                android:textColor="@color/day_toggle_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -61,6 +63,8 @@
 
             <ToggleButton
                 android:id="@+id/day_sun"
+                android:background="@drawable/day_toggle_bg"
+                android:textColor="@color/day_toggle_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -75,6 +79,8 @@
 
             <ToggleButton
                 android:id="@+id/day_mon"
+                android:background="@drawable/day_toggle_bg"
+                android:textColor="@color/day_toggle_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -89,6 +95,8 @@
 
             <ToggleButton
                 android:id="@+id/day_tue"
+                android:background="@drawable/day_toggle_bg"
+                android:textColor="@color/day_toggle_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -112,6 +120,8 @@
 
             <ToggleButton
                 android:id="@+id/day_wed"
+                android:background="@drawable/day_toggle_bg"
+                android:textColor="@color/day_toggle_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -126,6 +136,8 @@
 
             <ToggleButton
                 android:id="@+id/day_thu"
+                android:background="@drawable/day_toggle_bg"
+                android:textColor="@color/day_toggle_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -140,6 +152,8 @@
 
             <ToggleButton
                 android:id="@+id/day_fri"
+                android:background="@drawable/day_toggle_bg"
+                android:textColor="@color/day_toggle_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -154,6 +168,8 @@
 
             <ToggleButton
                 android:id="@+id/day_all"
+                android:background="@drawable/day_toggle_bg"
+                android:textColor="@color/day_toggle_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"

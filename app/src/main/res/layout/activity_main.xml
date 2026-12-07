@@ -22,6 +22,16 @@
         android:text="…"
         android:textSize="18sp" />
 
+    <TextView
+        android:id="@+id/main_exact_hint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:text="برای اینکه ویجت عقب نمونه، اجازه‌ی آلارم دقیق رو فعال کن"
+        android:textSize="15sp"
+        android:visibility="gone" />
+
     <Button
         android:id="@+id/main_permission"
         android:layout_width="wrap_content"

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alarm weekday toggle text: checked = dark on gold, unchecked = light
+     grey on dark grey. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true" android:color="#1A1A1A" />
+    <item android:color="#CCCCCC" />
+</selector>

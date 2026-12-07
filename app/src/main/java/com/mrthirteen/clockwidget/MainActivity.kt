@@ -28,14 +28,17 @@ class MainActivity : Activity() {
         // without the permission Android batches them. Surface the grant
         // here so it cannot be missed.
         val permissionButton = findViewById<Button>(R.id.main_permission)
+        val exactHint = findViewById<TextView>(R.id.main_exact_hint)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             !AlarmScheduler.canScheduleExact(this)
         ) {
+            exactHint.visibility = View.VISIBLE
             permissionButton.visibility = View.VISIBLE
             permissionButton.setOnClickListener {
                 startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
             }
         } else {
+            exactHint.visibility = View.GONE
             permissionButton.visibility = View.GONE
         }
         // Timezone picker: the widget shows the selected zone's time.
